@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}
+Upload Logs | LogSentry
+{% endblock %}
+
+{% block content %}
+
+<section class="upload-section">
+
+    <div class="upload-container">
+
+        <h1>Upload Authentication Log</h1>
+
+        <p>
+            Upload a Linux authentication log (.log or .txt) to begin threat analysis.
+        </p>
+
+        <form action="/upload-log" method="POST" enctype="multipart/form-data">
+
+            <label for="logfile" class="upload-box">
+
+                <div class="upload-icon">📂</div>
+
+                <h2>Drag & Drop Log File</h2>
+
+                <span>or Click to Browse</span>
+
+                <input type="file"
+                       id="logfile"
+                       name="logfile"
+                       accept=".log,.txt"
+                       hidden>
+
+            </label>
+
+            <p id="file-name">No file selected</p>
+
+            <button type="submit" class="upload-btn">
+                Analyze Log
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+
+{% endblock %}

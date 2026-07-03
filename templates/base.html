@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}LogSentry{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+<header>
+
+<nav>
+
+<div class="logo">
+
+🛡 LogSentry
+
+</div>
+
+<ul>
+
+<li><a class="active" href="/">Home</a></li>
+
+<li><a href="/upload">Upload Logs</a></li>
+
+<li><a href="/dashboard">Dashboard</a></li>
+
+<li><a href="#">About</a></li>
+
+</ul>
+
+</nav>
+
+</header>
+
+<main>
+
+{% block content %}
+{% endblock %}
+
+</main>
+
+<footer>
+
+<div class="footer-content">
+
+<h3>LogSentry</h3>
+
+<p>
+Threat Detection & Security Log Analyzer
+</p>
+
+<p class="footer-tech">
+
+Python • Flask • HTML • CSS • JavaScript
+
+</p>
+
+<p class="copyright">
+
+© 2026 LogSentry
+
+</p>
+
+</div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+
+</html>

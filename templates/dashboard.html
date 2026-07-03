@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard | LogSentry
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <h1>Security Dashboard</h1>
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <h3>Total Logs</h3>
+            <h2>{{ analysis.total }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Successful</h3>
+            <h2>{{ analysis.success }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Failed</h3>
+            <h2>{{ analysis.failed }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Threat Alerts</h3>
+            <h2>{{ analysis.alerts|length }}</h2>
+        </div>
+
+    </div>
+
+    <div class="chart-container">
+
+        <div class="chart-card">
+
+            <h2>Login Analytics</h2>
+
+            <canvas id="loginChart"
+                data-success="{{ analysis.success }}"
+                data-failed="{{ analysis.failed }}">
+            </canvas>
+
+        </div>
+
+        <div class="chart-card">
+
+            <h2>Threat Intelligence</h2>
+
+            {% if analysis.alerts %}
+
+                {% set alert = analysis.alerts[0] %}
+
+                <div class="intel-box">
+
+                    <h3>Top Suspicious IP</h3>
+
+                    <h1>{{ alert.ip }}</h1>
+
+                    <p>
+                        <strong>Failed Attempts:</strong>
+                        {{ alert.count }}
+                    </p>
+
+                    <p>
+                        <strong>Risk Level:</strong>
+
+                        <span class="risk-high">
+                            HIGH
+                        </span>
+
+                    </p>
+
+                    <hr>
+
+                    <h4>Recommendation</h4>
+
+                    <div class="recommendation">
+
+                        Investigate repeated SSH authentication failures from this IP.
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="intel-box">
+
+                    <h3>No Active Threats</h3>
+
+                    <p>
+                        No suspicious activity detected in the uploaded logs.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="timeline-card">
+
+        <h2>Attack Timeline</h2>
+
+        {% if analysis.attack_info %}
+
+        <div class="attack-card">
+
+            <div class="attack-item">
+
+                <span>🕒 Time</span>
+
+                <h3>{{ analysis.attack_info.time }}</h3>
+
+            </div>
+
+            <div class="attack-item">
+
+                <span>👤 Target User</span>
+
+                <h3>{{ analysis.attack_info.username }}</h3>
+
+            </div>
+
+            <div class="attack-item">
+
+                <span>🌐 Source IP</span>
+
+                <h3>{{ analysis.attack_info.ip }}</h3>
+
+            </div>
+
+            <div class="attack-item">
+
+                <span>❌ Failed Attempts</span>
+
+                <h3>{{ analysis.attack_info.count }}</h3>
+
+            </div>
+
+            <div class="attack-item">
+
+                <span>🚨 Severity</span>
+
+                <span class="risk-high">
+
+                    {{ analysis.attack_info.severity }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p class="safe">
+
+            No attack detected.
+
+        </p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="alert-box">
+
+        <h2>Threat Alerts</h2>
+
+        {% if analysis.alerts %}
+
+            {% for alert in analysis.alerts %}
+
+            <div class="alert-item">
+
+                <h3>{{ alert.type }}</h3>
+
+                <p><strong>IP Address :</strong> {{ alert.ip }}</p>
+
+                <p><strong>Failed Attempts :</strong> {{ alert.count }}</p>
+
+                <span class="severity high">HIGH</span>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="safe">✅ No Threats Detected</p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="logs-table">
+
+    <div class="table-header">
+
+        <h2>Recent Login Events</h2>
+
+        <div class="table-tools">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search username, IP or status...">
+
+            <select id="statusFilter">
+
+                <option value="all">All</option>
+                <option value="success">Success</option>
+                <option value="failed">Failed</option>
+
+            </select>
+
+            <a href="/export" class="export-btn">
+                Export CSV
+            </a>
+
+        </div>
+
+    </div>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>IP Address</th>
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="logTable">
+
+                {% for log in analysis.logs %}
+
+                <tr>
+
+                    <td>{{ log.time }}</td>
+
+                    <td>{{ log.username }}</td>
+
+                    <td>{{ log.ip }}</td>
+
+                    <td>
+
+                        {% if log.status == "Success" %}
+
+                            <span class="badge success-badge">
+                                SUCCESS
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge failed-badge">
+                                FAILED
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+
+
+
+{% endblock %}
